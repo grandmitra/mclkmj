@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Kemenangan Jaya - Dashboard Lengkap</title>
+    <!-- Tailwind CSS + Font Awesome + Google Fonts -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+        * { font-family: 'Inter', sans-serif; }
+        body { background: #f1f5f9; }
+        /* Custom button style (dari script awal) */
+        .btn-iconic {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 10px 14px;
+            display: flex;
+            align-items: center;
+            text-decoration: none;
+            transition: all 0.2s ease-in-out;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.02);
+        }
+        .btn-iconic .icon-box {
+            width: 35px;
+            height: 35px;
+            background: #f1f5f9;
+            color: #2a5298;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+            margin-right: 12px;
+            flex-shrink: 0;
+            transition: all 0.2s;
+        }
+        .btn-iconic .btn-text {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: #334155;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .btn-iconic:hover {
+            border-color: #2a5298;
+            background: #f8fafc;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 6px -1px rgba(42, 82, 152, 0.1);
+        }
+        .btn-iconic:hover .icon-box {
+            background: #2a5298;
+            color: #ffffff;
+        }
+        /* MCL toggle & wrapper */
+        .mcl-toggle-btn {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: #ffffff;
+            border: none;
+            font-size: 0.9rem;
+            font-weight: 600;
+            padding: 12px;
+            border-radius: 12px;
+            width: 100%;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 6px rgba(30, 60, 114, 0.15);
+        }
+        .mcl-toggle-btn:hover {
+            background: linear-gradient(135deg, #2a5298 0%, #1e3c72 100%);
+            transform: translateY(-1px);
+        }
+        .mcl-wrapper {
+            display: none;
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 14px;
+            padding: 20px;
+            margin-top: 15px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+        }
+        select.form-select-mcl {
+            font-size: 0.85rem;
+            border-radius: 8px;
+            padding: 10px 12px;
+            border: 1px solid #cbd5e1;
+            background-color: #f8fafc;
+            width: 100%;
+        }
+        select.form-select-mcl:focus {
+            border-color: #2a5298;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(42, 82, 152, 0.15);
+        }
+        .mcl-label {
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: #475569;
+            margin-bottom: 6px;
+            text-transform: uppercase;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        #mcl-result-badge {
+            font-size: 0.85rem;
+            font-weight: 500;
+            padding: 14px;
+            background: #f0fdf4;
+            color: #166534;
+            border: 1px solid #bbf7d0;
+            border-radius: 10px;
+            margin-top: 20px;
+        }
+        .breadcrumb-mcl {
+            display: inline-flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 5px;
+        }
+        .breadcrumb-mcl span {
+            background: #eafaf1;
+            padding: 2px 8px;
+            border-radius: 6px;
+            font-weight: 600;
+        }
+        /* Card hover */
+        .score-card {
+            transition: all 0.2s ease;
+        }
+        .score-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 25px -12px rgba(0,0,0,0.1);
+        }
+        /* Tabel responsif */
+        @media (max-width: 768px) {
+            .table-responsive-stack td, .table-responsive-stack th { white-space: normal; }
+        }
+    </style>
+</head>
+<body class="p-4 md:p-8">
+
+<div class="max-w-7xl mx-auto space-y-6">
+    
+    <!-- Header -->
+    <div class="text-center">
+        <h1 class="text-2xl md:text-3xl font-bold text-slate-800">🏢 Kemenangan Jaya</h1>
+        <p class="text-slate-500 text-sm">Merchandising & Inventory Dashboard</p>
+    </div>
+
+    <!-- ========== SCORE CARD (Total Ringkasan) ========== -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+        <div class="score-card bg-white rounded-2xl shadow-md border border-slate-100 p-5 flex items-start justify-between">
+            <div><p class="text-xs font-semibold text-slate-400 uppercase">Sku Non Aktif</p><p class="text-3xl font-extrabold text-slate-800 mt-2" id="totalNonAktif">0</p><p class="text-xs text-slate-400 mt-1">produk tidak aktif</p></div>
+            <div class="bg-rose-100 rounded-xl p-3"><i class="fa-solid fa-box-open text-rose-600 text-xl"></i></div>
+        </div>
+        <div class="score-card bg-white rounded-2xl shadow-md border border-slate-100 p-5 flex items-start justify-between">
+            <div><p class="text-xs font-semibold text-slate-400 uppercase">Sku Aktif</p><p class="text-3xl font-extrabold text-slate-800 mt-2" id="totalAktif">0</p><p class="text-xs text-slate-400 mt-1">produk tersedia</p></div>
+            <div class="bg-emerald-100 rounded-xl p-3"><i class="fa-solid fa-check-circle text-emerald-600 text-xl"></i></div>
+        </div>
+        <div class="score-card bg-white rounded-2xl shadow-md border border-slate-100 p-5 flex items-start justify-between">
+            <div><p class="text-xs font-semibold text-slate-400 uppercase">Total SKU</p><p class="text-3xl font-extrabold text-slate-800 mt-2" id="totalSku">0</p><p class="text-xs text-slate-400 mt-1">keseluruhan item</p></div>
+            <div class="bg-indigo-100 rounded-xl p-3"><i class="fa-solid fa-chart-simple text-indigo-600 text-xl"></i></div>
+        </div>
+        <div class="score-card bg-white rounded-2xl shadow-md border border-slate-100 p-5 flex items-start justify-between">
+            <div><p class="text-xs font-semibold text-slate-400 uppercase">Total Inventory</p><p class="text-xl font-extrabold text-slate-800 mt-2" id="totalInventory">Rp0</p><p class="text-xs text-slate-400 mt-1">nilai persediaan</p></div>
+            <div class="bg-amber-100 rounded-xl p-3"><i class="fa-solid fa-money-bill-wave text-amber-600 text-xl"></i></div>
+        </div>
+    </div>
+
+    <!-- ========== TOMBOL KATEGORI (Merchandising Class Links) ========== -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2.5">
+        
+        <a href="https://www.kemenanganjaya.site/all/flooring-wall" target="_blank" class="btn-iconic"><div class="icon-box"><i class="fa-solid fa-layer-group"></i></div><div class="btn-text">FLOORING & WALL</div></a>
+		<a href="https://www.kemenanganjaya.site/all/konsinyasi" target="_blank" class="btn-iconic"><div class="icon-box"><i class="fa-solid fa-cubes"></i></div><div class="btn-text">MISCELLANEOUS</div></a>
+		<a href="https://www.kemenanganjaya.site/all/sanitary" target="_blank" class="btn-iconic"><div class="icon-box"><i class="fa-solid fa-toilet"></i></div><div class="btn-text">SANITARY</div></a>
+		<a href="https://www.kemenanganjaya.site/all/paint-sundries" target="_blank" class="btn-iconic"><div class="icon-box"><i class="fa-solid fa-paint-roller"></i></div><div class="btn-text">PAINT & SUNDRIES</div></a>
+		<a href="https://www.kemenanganjaya.site/all/electrical-lighting" target="_blank" class="btn-iconic"><div class="icon-box"><i class="fa-solid fa-lightbulb"></i></div><div class="btn-text">ELECTRICAL & LIGHTING</div></a>
+		<a href="https://www.kemenanganjaya.site/all/door-window" target="_blank" class="btn-iconic"><div class="icon-box"><i class="fa-solid fa-door-open"></i></div><div class="btn-text">DOORS & WINDOWS</div></a>
+		<a href="https://www.kemenanganjaya.site/all/non-md" target="_blank" class="btn-iconic"><div class="icon-box"><i class="fa-solid fa-box"></i></div><div class="btn-text">NON MD</div></a>
+        <a href="https://www.kemenanganjaya.site/all/building-material" target="_blank" class="btn-iconic"><div class="icon-box"><i class="fa-solid fa-trowel-bricks"></i></div><div class="btn-text">BUILDING MATERIAL</div></a>
+        <a href="https://www.kemenanganjaya.site/all/tools" target="_blank" class="btn-iconic"><div class="icon-box"><i class="fa-solid fa-screwdriver-wrench"></i></div><div class="btn-text">TOOLS</div></a>
+        <a href="https://www.kemenanganjaya.site/all/plumbing" target="_blank" class="btn-iconic"><div class="icon-box"><i class="fa-solid fa-faucet"></i></div><div class="btn-text">PLUMBING</div></a>
+		<a href="https://www.kemenanganjaya.site/kitchen" target="_blank" class="btn-iconic"><div class="icon-box"><i class="fa-solid fa-sink"></i></div><div class="btn-text">KITCHEN</div></a>
+        <a href="https://www.kemenanganjaya.site/all/hardware" target="_blank" class="btn-iconic"><div class="icon-box"><i class="fa-solid fa-hammer"></i></div><div class="btn-text">HARDWARE</div></a>
+        <a href="https://www.kemenanganjaya.site/houseware" target="_blank" class="btn-iconic"><div class="icon-box"><i class="fa-solid fa-blender"></i></div><div class="btn-text">HOUSEWARE</div></a>                   
+        <a href="https://www.kemenanganjaya.site/authors/author/404" target="_blank" class="btn-iconic"><div class="icon-box"><i class="fa-solid fa-tv"></i></div><div class="btn-text">APPLIANCE</div></a>
+        <a href="https://www.kemenanganjaya.site/authors/author/404" target="_blank" class="btn-iconic"><div class="icon-box"><i class="fa-solid fa-utensils"></i></div><div class="btn-text">FOOD & BEVERAGE</div></a>
+        <a href="https://www.kemenanganjaya.site/authors/author/404" target="_blank" class="btn-iconic"><div class="icon-box"><i class="fa-solid fa-chair"></i></div><div class="btn-text">FURNITURE</div></a>
+		<a href="https://www.kemenanganjaya.site/all" target="_blank" class="btn-iconic"><div class="icon-box"><i class="fa-solid fa-gear"></i></div><div class="btn-text">ALL DATA</div></a>
+    </div>
+
+    <!-- ========== MCL SCHEMA (Toggle & Hierarki) ========== -->
+    <div class="mcl-toggle-btn" onclick="toggleMCLSchema()">
+        <i class="fa-solid fa-folder-tree me-2"></i><span id="toggle-text">Tampilkan Skema Hierarki MCL</span>
+    </div>
+    <div class="mcl-wrapper" id="mcl-section">
+        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
+            <div><label class="mcl-label"><i class="fa-solid fa-sitemap text-primary"></i> Departemen</label><select id="mcl-dept" class="form-select-mcl"><option value="">-- Pilih --</option></select></div>
+            <div><label class="mcl-label"><i class="fa-solid fa-tags"></i> Divisi</label><select id="mcl-cat" class="form-select-mcl" disabled><option value="">-- Kunci Atasan --</option></select></div>
+            <div><label class="mcl-label"><i class="fa-solid fa-layer-group"></i> Kategori</label><select id="mcl-subcat" class="form-select-mcl" disabled><option value="">-- Kunci Atasan --</option></select></div>
+            <div><label class="mcl-label"><i class="fa-solid fa-sliders"></i> Sub Kategori</label><select id="mcl-class" class="form-select-mcl" disabled><option value="">-- Kunci Atasan --</option></select></div>
+        </div>
+        <div id="mcl-result-badge" class="hidden"></div>
+    </div>
+
+    <!-- ========== DASHBOARD SKU (Tabel + Donut Chart) ========== -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- Donut Chart -->
+        <div class="bg-white p-5 rounded-2xl shadow-md border border-slate-100 lg:col-span-5 flex flex-col items-center">
+            <h2 class="text-lg font-semibold text-slate-700 mb-4 self-start flex items-center gap-2"><span class="w-1.5 h-5 bg-indigo-500 rounded-full"></span> Komposisi SKU</h2>
+            <div class="relative w-full aspect-square max-w-[280px] mx-auto"><canvas id="skuDoughnutChart" width="400" height="400"></canvas></div>
+            <p class="text-xs text-slate-400 mt-4 text-center">* Persentase terhadap total SKU keseluruhan</p>
+        </div>
+        <!-- Tabel Detail -->
+        <div class="bg-white rounded-2xl shadow-md border border-slate-100 lg:col-span-7 overflow-hidden">
+            <div class="p-5 border-b border-slate-100"><h2 class="text-lg font-semibold text-slate-700">Detail Data (Terbesar ke Terkecil)</h2><p class="text-xs text-slate-400">Total SKU = Aktif + Non Aktif · Data terkini</p></div>
+            <div class="overflow-x-auto">
+                <table class="min-w-full text-left border-collapse">
+                    <thead>
+                        <tr class="bg-slate-50 border-b text-slate-500 text-xs font-semibold uppercase">
+                            <th class="py-3 px-4 text-center">No</th><th class="py-3 px-4">Departemen</th><th class="py-3 px-4 text-right">Non Aktif</th><th class="py-3 px-4 text-right">Aktif</th><th class="py-3 px-4 text-right">Total SKU</th><th class="py-3 px-4 text-right">Porsi</th><th class="py-3 px-4 text-right">Inventory (Rp)</th>
+                        </tr>
+                    </thead>
+                    <tbody id="skuTableBody" class="divide-y divide-slate-100 text-slate-700 text-sm"></tbody>
+                </table>
+            </div>
+            <div class="bg-slate-50 px-5 py-3 text-right text-xs text-slate-400 border-t">⚡ Data dari database internal · Nilai inventory dalam Rupiah</div>
+        </div>
+    </div>
+    <div class="text-center text-xs text-slate-400 pt-4 border-t border-slate-200">© Kemenangan Jaya - Terintegrasi dengan data SKU dan MCL</div>
+</div>
+
+<script>
+    // ----------------------------- DATA DASAR (12 DEPARTEMEN) -----------------------------
+    const rawData = [
+        { departemen: "BUILDING MATERIAL", nonAktif: 92, aktif: 404, totalSku: 496, inventory: 756098528.00 },
+        { departemen: "DOORS & WINDOWS", nonAktif: 11, aktif: 569, totalSku: 580, inventory: 1308419385.00 },
+        { departemen: "ELECTRICAL & LIGHTING", nonAktif: 45, aktif: 893, totalSku: 938, inventory: 921819465.00 },
+        { departemen: "FLOORING & WALL", nonAktif: 3543, aktif: 9945, totalSku: 13488, inventory: 28896004404.00 },
+        { departemen: "HARDWARE", nonAktif: 0, aktif: 0, totalSku: 0, inventory: 0.00 },
+        { departemen: "KITCHEN", nonAktif: 2, aktif: 64, totalSku: 66, inventory: 353416400.00 },
+        { departemen: "MISCELLANEOUS", nonAktif: 1663, aktif: 9489, totalSku: 11152, inventory: 10630916471.00 },
+        { departemen: "NON MD", nonAktif: 1, aktif: 540, totalSku: 541, inventory: 0.00 },
+        { departemen: "PAINT & SUNDRIES", nonAktif: 338, aktif: 3982, totalSku: 4320, inventory: 12492340246.00 },
+        { departemen: "PLUMBING", nonAktif: 0, aktif: 83, totalSku: 83, inventory: 284234135.00 },
+        { departemen: "SANITARY", nonAktif: 2435, aktif: 8024, totalSku: 10459, inventory: 22429128586.00 },
+        { departemen: "TOOLS", nonAktif: 0, aktif: 99, totalSku: 99, inventory: 110539277.00 }
+    ];
+    const sortedData = [...rawData].sort((a,b) => b.totalSku - a.totalSku);
+    const grandTotalSku = sortedData.reduce((s,item) => s + item.totalSku, 0);
+    const grandNonAktif = sortedData.reduce((s,item) => s + item.nonAktif, 0);
+    const grandAktif = sortedData.reduce((s,item) => s + item.aktif, 0);
+    const grandInventory = sortedData.reduce((s,item) => s + item.inventory, 0);
+    
+    // Update Score Card
+    document.getElementById('totalNonAktif').innerText = grandNonAktif.toLocaleString('id-ID');
+    document.getElementById('totalAktif').innerText = grandAktif.toLocaleString('id-ID');
+    document.getElementById('totalSku').innerText = grandTotalSku.toLocaleString('id-ID');
+    document.getElementById('totalInventory').innerText = new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(grandInventory);
+    
+    // Tabel & Chart
+    const tbody = document.getElementById('skuTableBody');
+    const chartLabels = [], chartValues = [];
+    const chartColors = ["#f97316","#14b8a6","#3b82f6","#a855f7","#10b981","#f43f5e","#8b5cf6","#f59e0b","#06b6d4","#84cc16","#ec4899","#64748b"];
+    sortedData.forEach((item, idx) => {
+        const percent = (item.totalSku / grandTotalSku * 100).toFixed(2);
+        const invFormatted = new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(item.inventory);
+        chartLabels.push(item.departemen);
+        chartValues.push(item.totalSku);
+        const row = `<tr class="hover:bg-slate-50 transition"><td class="py-3 px-4 text-center text-slate-400">${idx+1}</td><td class="py-3 px-4 font-semibold flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full" style="background:${chartColors[idx%chartColors.length]}"></span>${item.departemen}</td><td class="py-3 px-4 text-right">${item.nonAktif.toLocaleString('id-ID')}</td><td class="py-3 px-4 text-right">${item.aktif.toLocaleString('id-ID')}</td><td class="py-3 px-4 text-right font-bold">${item.totalSku.toLocaleString('id-ID')}</td><td class="py-3 px-4 text-right text-indigo-600">${percent}%</td><td class="py-3 px-4 text-right text-slate-500 text-xs">${invFormatted}</td></tr>`;
+        tbody.insertAdjacentHTML('beforeend', row);
+    });
+    new Chart(document.getElementById('skuDoughnutChart'), { type: 'doughnut', data: { labels: chartLabels, datasets: [{ data: chartValues, backgroundColor: chartColors.slice(0,chartLabels.length), borderWidth: 2, borderColor: '#fff', hoverOffset: 12 }] }, options: { responsive: true, maintainAspectRatio: true, plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 10 }, usePointStyle: true, pointStyle: 'circle' } }, tooltip: { callbacks: { label: (ctx) => `${ctx.label}: ${ctx.raw.toLocaleString('id-ID')} SKU (${((ctx.raw/grandTotalSku)*100).toFixed(2)}%)` } } }, cutout: '68%' } });
+    
+    // ----------------------------- MCL SCHEMA (Cascading Dropdown) -----------------------------
+    const mclData = [ { d: "APPLIANCE", c: "BIG APPLIANCES", s: "COOKING APPLIANCES", cl: "COOKER HOOD" }, { d: "APPLIANCE", c: "BIG APPLIANCES", s: "COOKING APPLIANCES", cl: "KITCHEN STOVE - ACCESSORIES" }, { d: "APPLIANCE", c: "BIG APPLIANCES", s: "COOKING APPLIANCES", cl: "KITCHEN STOVE - BUTANE" }, { d: "APPLIANCE", c: "BIG APPLIANCES", s: "COOKING APPLIANCES", cl: "KITCHEN STOVE - ELECTRIC" }, { d: "APPLIANCE", c: "BIG APPLIANCES", s: "COOLING", cl: "AIR COOLER" }, { d: "APPLIANCE", c: "BIG APPLIANCES", s: "COOLING", cl: "AIR COOLER ACCESORIES" }, { d: "APPLIANCE", c: "SMALL APPLIANCES", s: "CLEANING", cl: "VACUUM CLEANER" }, { d: "APPLIANCE", c: "SMALL APPLIANCES", s: "COOKING APPLIANCES", cl: "MAGIC COM" }, { d: "APPLIANCE", c: "SMALL APPLIANCES", s: "COOKING APPLIANCES", cl: "RICE COOKER" }, { d: "APPLIANCE", c: "SMALL APPLIANCES", s: "FOOD PROCESSING", cl: "BLENDER" }, { d: "APPLIANCE", c: "SMALL APPLIANCES", s: "FOOD PROCESSING", cl: "MIXER" }, { d: "APPLIANCE", c: "SMALL APPLIANCES", s: "FOOD PROCESSING", cl: "OVEN - TOASTER" }, { d: "APPLIANCE", c: "SMALL APPLIANCES", s: "IRONING EQUIPMENT", cl: "IRONING" }, { d: "APPLIANCE", c: "SMALL APPLIANCES", s: "IRONING EQUIPMENT", cl: "STEAM IRON" }, { d: "APPLIANCE", c: "SMALL APPLIANCES", s: "OTHERS", cl: "ELECTRICAL KEETLE" }, { d: "APPLIANCE", c: "SMALL APPLIANCES", s: "OTHERS", cl: "ELECTRICAL MUG" }, { d: "APPLIANCE", c: "SMALL APPLIANCES", s: "OTHERS", cl: "HAIR DRYER" }, { d: "BUILDING MATERIAL", c: "BWG STEEL", s: "BWG PABRIKASI", cl: "BAJA RINGAN RENG" }, { d: "BUILDING MATERIAL", c: "BWG STEEL", s: "BWG PABRIKASI", cl: "BAJA RINGAN TRUSS" }, { d: "BUILDING MATERIAL", c: "BWG STEEL", s: "BWG PABRIKASI", cl: "HOLLOW GALVALUM" }, { d: "BUILDING MATERIAL", c: "BWG STEEL", s: "BWG PABRIKASI", cl: "METAL STUD" }, { d: "BUILDING MATERIAL", c: "BWG STEEL", s: "BWG PABRIKASI", cl: "TRACK U" }, { d: "BUILDING MATERIAL", c: "CEMENT & PRECAST", s: "ACCIAN", cl: "SEMEN INSTAN ACCIAN" }, { d: "BUILDING MATERIAL", c: "CEMENT & PRECAST", s: "BETON INSTAN", cl: "BETON INSTAN BAR" }, { d: "BUILDING MATERIAL", c: "CEMENT & PRECAST", s: "BETON INSTAN", cl: "BETON INSTAN COARSE" }, { d: "BUILDING MATERIAL", c: "CEMENT & PRECAST", s: "BONDING AGENT", cl: "PENGUAT SEMEN" }, { d: "BUILDING MATERIAL", c: "CEMENT & PRECAST", s: "GROUTING", cl: "PENGISI CELAH BETON" }, { d: "BUILDING MATERIAL", c: "CEMENT & PRECAST", s: "PLES TERAN", cl: "SEMEN INSTAN PLESTER" }, { d: "BUILDING MATERIAL", c: "CEMENT & PRECAST", s: "SEMEN BASE", cl: "SEMEN HITAM TIGA RODA" }, { d: "BUILDING MATERIAL", c: "CEMENT & PRECAST", s: "SEMEN BASE", cl: "SEMEN PUTIH TIGA RODA" }, { d: "BUILDING MATERIAL", c: "CEMENT & PRECAST", s: "SKIMCOAT", cl: "PENGHALUS DINDING" }, { d: "BUILDING MATERIAL", c: "CEMENT & PRECAST", s: "WATERPROOFING CEMENT", cl: "PELAPIS COR SEMEN" }, { d: "BUILDING MATERIAL", c: "CEILING & BOARD", s: "ACCESSORIES PLAFOND", cl: "KAWAT GANTUNG" }, { d: "BUILDING MATERIAL", c: "CEILING & BOARD", s: "ACCESSORIES PLAFOND", cl: "KLIP PLAFOND" }, { d: "BUILDING MATERIAL", c: "CEILING & BOARD", s: "CORNICE", cl: "CORNICE COMPOUND" }, { d: "BUILDING MATERIAL", c: "CEILING & BOARD", s: "CORNICE PROFIL", cl: "CORNICE GYPSUM PROFIL" }, { d: "BUILDING MATERIAL", c: "CEILING & BOARD", s: "FIBER CEMENT BOARD", cl: "FIBER CEMENT BOARD L" }, { d: "BUILDING MATERIAL", c: "CEILING & BOARD", s: "FIBER CEMENT BOARD", cl: "FIBER CEMENT BOARD SQ" }, { d: "BUILDING MATERIAL", c: "CEILING & BOARD", s: "GYPSUM BOARD", cl: "GYPSUM BOARD AKUSTIK" }, { d: "BUILDING MATERIAL", c: "CEILING & BOARD", s: "GYPSUM BOARD", cl: "GYPSUM BOARD MOISTURE" }, { d: "BUILDING MATERIAL", c: "CEILING & BOARD", s: "GYPSUM BOARD", cl: "GYPSUM BOARD STANDAR" }, { d: "BUILDING MATERIAL", c: "CEILING & BOARD", s: "PLAFOND PVC", cl: "PLAFOND PVC COKLAT" }, { d: "BUILDING MATERIAL", c: "CEILING & BOARD", s: "PLAFOND PVC", cl: "PLAFOND PVC PUTIH" }, { d: "BUILDING MATERIAL", c: "ROOFING", s: "ALUMUNIUM FOIL ROOFING", cl: "ALUMUNIUM FOIL DOUBLE" }, { d: "BUILDING MATERIAL", c: "ROOFING", s: "ALUMUNIUM FOIL ROOFING", cl: "ALUMUNIUM FOIL SINGLE" }, { d: "BUILDING MATERIAL", c: "ROOFING", s: "ASBES", cl: "ASBES GELOMBANG BESAR" }, { d: "BUILDING MATERIAL", c: "ROOFING", s: "ASBES", cl: "ASBES GELOMBANG KECIL" }, { d: "BUILDING MATERIAL", c: "ROOFING", s: "GENTENG BETON", cl: "GENTENG BETON FLAT" }, { d: "BUILDING MATERIAL", c: "ROOFING", s: "GENTENG BETON", cl: "GENTENG BETON GELOMBANG" }, { d: "BUILDING MATERIAL", c: "ROOFING", s: "GENTENG METAL", cl: "GENTENG METAL FLAT" }, { d: "BUILDING MATERIAL", c: "ROOFING", s: "GENTENG METAL", cl: "GENTENG METAL PASIR" }, { d: "BUILDING MATERIAL", c: "ROOFING", s: "GENTENG KERAMIK", cl: "GENTENG KERAMIK FLAT" }, { d: "BUILDING MATERIAL", c: "ROOFING", s: "GENTENG KERAMIK", cl: "GENTENG KERAMIK GLASUR" }, { d: "BUILDING MATERIAL", c: "ROOFING", s: "INSULATION ROOF", cl: "ROOF INSULATION FOAM" }, { d: "BUILDING MATERIAL", c: "ROOFING", s: "NOK ASBES", cl: "NOK ASBES GELOMBANG" }, { d: "BUILDING MATERIAL", c: "ROOFING", s: "NOK GENTENG BETON", cl: "NOK GENTENG BETON FLAT" }, { d: "BUILDING MATERIAL", c: "ROOFING", s: "NOK GENTENG METAL", cl: "NOK GENTENG METAL PASIR" }, { d: "BUILDING MATERIAL", c: "ROOFING", s: "NOK GENTENG KERAMIK", cl: "NOK GENTENG KERAMIK GLASUR" }, { d: "BUILDING MATERIAL", c: "ROOFING", s: "ROOF LIGHTING", cl: "ATAP FIBER BENING" }, { d: "BUILDING MATERIAL", c: "ROOFING", s: "ROOF LIGHTING", cl: "ATAP PVC BENING" }, { d: "BUILDING MATERIAL", c: "ROOFING", s: "SPANDEK", cl: "SPANDEK COATING" }, { d: "BUILDING MATERIAL", c: "ROOFING", s: "SPANDEK", cl: "SPANDEK GALVALUM" }, { d: "BUILDING MATERIAL", c: "ROOFING", s: "SPANDEK PASIR", cl: "SPANDEK PASIR HITAM" }, { d: "BUILDING MATERIAL", c: "ROOFING", s: "SPANDEK PASIR", cl: "SPANDEK PASIR MERAH" }, { d: "BUILDING MATERIAL", c: "WALL MATERIAL", s: "BATA MERAH", cl: "BATA MERAH OVEN" }, { d: "BUILDING MATERIAL", c: "WALL MATERIAL", s: "BATA RINGAN", cl: "BATA RINGAN AAC" }, { d: "BUILDING MATERIAL", c: "WALL MATERIAL", s: "BATA RINGAN", cl: "BATA RINGAN CLC" }, { d: "BUILDING MATERIAL", c: "WALL MATERIAL", s: "GLASS BLOCK", cl: "GLASS BLOCK CLEAR" }, { d: "BUILDING MATERIAL", c: "WALL MATERIAL", s: "GLASS BLOCK", cl: "GLASS BLOCK MOTIF" }, { d: "DOORS & WINDOWS", c: "DOOR & WINDOW ACCESSORIES", s: "DOOR CLOSER", cl: "DOOR CLOSER" }, { d: "DOORS & WINDOWS", c: "DOOR & WINDOW ACCESSORIES", s: "DOOR STOPPER", cl: "DOOR STOPPER" }, { d: "DOORS & WINDOWS", c: "DOOR & WINDOW ACCESSORIES", s: "ENGSEL", cl: "ENGSEL KUPU-KUPU" }, { d: "DOORS & WINDOWS", c: "DOOR & WINDOW ACCESSORIES", s: "ENGSEL", cl: "ENGSEL PIVOT" }, { d: "DOORS & WINDOWS", c: "DOOR & WINDOW ACCESSORIES", s: "GRENDEL", cl: "GRENDEL TANAM" }, { d: "DOORS & WINDOWS", c: "DOOR & WINDOW ACCESSORIES", s: "GRENDEL", cl: "GRENDEL UTAMA" }, { d: "DOORS & WINDOWS", c: "DOOR & WINDOW ACCESSORIES", s: "HAK ANGIN", cl: "HAK ANGIN" }, { d: "DOORS & WINDOWS", c: "DOOR & WINDOW ACCESSORIES", s: "PULL HANDLE", cl: "PULL HANDLE" }, { d: "DOORS & WINDOWS", c: "DOOR & WINDOW ACCESSORIES", s: "RAM bUNCIS", cl: "RAM BUNCIS" }, { d: "DOORS & WINDOWS", c: "DOOR & WINDOW ACCESSORIES", s: "ROLAND LATCH", cl: "ROLlING LATCH" }, { d: "DOORS & WINDOWS", c: "DOOR & WINDOW ACCESSORIES", s: "SPRING KNIP", cl: "SPRING KNIP" }, { d: "DOORS & WINDOWS", c: "DOOR & WINDOW ACCESSORIES", s: "TRACK SLIDING DOOR", cl: "TRACK SLIDING" }, { d: "DOORS & WINDOWS", c: "DOORS", s: "ALUMUNIUM DOOR", cl: "ALUMUNIUM DOOR PANEL" }, { d: "DOORS & WINDOWS", c: "DOORS", s: "ALUMUNIUM DOOR", cl: "ALUMUNIUM DOOR SPANDREL" }, { d: "DOORS & WINDOWS", c: "DOORS", s: "BAJA DOOR", cl: "BAJA DOOR SINGLE" }, { d: "DOORS & WINDOWS", c: "DOORS", s: "PVC DOOR", cl: "PVC DOOR MOTIF" }, { d: "DOORS & WINDOWS", c: "DOORS", s: "PVC DOOR", cl: "PVC DOOR POLOS" }, { d: "DOORS & WINDOWS", c: "DOORS", s: "UPVC DOOR", cl: "UPVC DOOR GLASS" }, { d: "DOORS & WINDOWS", c: "DOORS", s: "UPVC DOOR", cl: "UPVC DOOR PANEL" }, { d: "DOORS & WINDOWS", c: "DOORS", s: "WOOD DOOR", cl: "WOOD DOOR ENGINEERING" }, { d: "DOORS & WINDOWS", c: "DOORS", s: "WOOD DOOR", cl: "WOOD DOOR SOLID" }, { d: "DOORS & WINDOWS", c: "LOCKSET", s: "CYLINDER LOCK", cl: "CYLINDER DOUBLE" }, { d: "DOORS & WINDOWS", c: "LOCKSET", s: "DIGITAL LOCK", cl: "DIGITAL LOCK APP" }, { d: "DOORS & WINDOWS", c: "LOCKSET", s: "DIGITAL LOCK", cl: "DIGITAL LOCK CARD" }, { d: "DOORS & WINDOWS", c: "LOCKSET", s: "LOCKSET MULTIPOINT", cl: "MULTIPOINT LOCK" }, { d: "DOORS & WINDOWS", c: "LOCKSET", s: "MORTISE LOCK", cl: "MORTISE ROLLER" }, { d: "DOORS & WINDOWS", c: "LOCKSET", s: "MORTISE LOCK", cl: "MORTISE SWING" }, { d: "DOORS & WINDOWS", c: "LOCKSET", s: "PADLOCK", cl: "PADLOCK BRASS" }, { d: "DOORS & WINDOWS", c: "LOCKSET", s: "PADLOCK", cl: "PADLOCK STAINLESS" }, { d: "DOORS & WINDOWS", c: "LOCKSET", s: "SMART LOCK", cl: "SMART LOCK BLUETOOTH" }, { d: "DOORS & WINDOWS", c: "LOCKSET", s: "SMART LOCK", cl: "SMART LOCK WIFI" }, { d: "DOORS & WINDOWS", c: "WINDOWS", s: "ALUMUNIUM WINDOW", cl: "ALUMUNIUM WINDOW AWNING" }, { d: "DOORS & WINDOWS", c: "WINDOWS", s: "ALUMUNIUM WINDOW", cl: "ALUMUNIUM WINDOW CASMENT" }, { d: "DOORS & WINDOWS", c: "WINDOWS", s: "UPVC WINDOW", cl: "UPVC WINDOW SLIDING" }, { d: "ELECTRICAL & LIGHTING", c: "CABLE & ACCESSORIES", s: "CABLE CLAMP", cl: "PAKU KLEM CABLE" }, { d: "ELECTRICAL & LIGHTING", c: "CABLE & ACCESSORIES", s: "CABLE DUCT", cl: "TRUNKING CABLE" }, { d: "ELECTRICAL & LIGHTING", c: "CABLE & ACCESSORIES", s: "CABLE TIES", cl: "CABLE TIES NYLON" }, { d: "ELECTRICAL & LIGHTING", c: "CABLE & ACCESSORIES", s: "CONDUIT ACCESSORIES", cl: "TEE DUS CONDUIT" }, { d: "ELECTRICAL & LIGHTING", c: "CABLE & ACCESSORIES", s: "CONDUIT PIPE", cl: "PIPA CONDUIT PVC" }, { d: "ELECTRICAL & LIGHTING", c: "CABLE & ACCESSORIES", s: "FLEXIBLE CONDUIT", cl: "PIPA FLEXIBLE CONDUIT" }, { d: "ELECTRICAL & LIGHTING", c: "CABLE & ACCESSORIES", s: "ISOLASI ELECTRICAL", cl: "ISOLASI HITAM PVC" }, { d: "ELECTRICAL & LIGHTING", c: "CABLE & ACCESSORIES", s: "KABEL NYA", cl: "KABEL NYA TUNGGAL" }, { d: "ELECTRICAL & LIGHTING", c: "CABLE & ACCESSORIES", s: "KABEL NYM", cl: "KABEL NYM MULTI" }, { d: "ELECTRICAL & LIGHTING", c: "CABLE & ACCESSORIES", s: "KABEL NYY", cl: "KABEL NYY TANAM" }, { d: "ELECTRICAL & LIGHTING", c: "ELECTRICAL ACCESSORIES", s: "ADAPTOR PLUG", cl: "STEKER OVERSTEKER" }, { d: "ELECTRICAL & LIGHTING", c: "ELECTRICAL ACCESSORIES", s: "BOX MCB", cl: "BOX MCB OUTBOW" }, { d: "ELECTRICAL & LIGHTING", c: "ELECTRICAL ACCESSORIES", s: "BOX MCB", cl: "BOX MCB INBOW" }, { d: "ELECTRICAL & LIGHTING", c: "ELECTRICAL ACCESSORIES", s: "FITTING LAMPU", cl: "FITTING PLAFOND" }, { d: "ELECTRICAL & LIGHTING", c: "ELECTRICAL ACCESSORIES", s: "FITTING LAMPU", cl: "FITTING GANTUNG" }, { d: "ELECTRICAL & LIGHTING", c: "ELECTRICAL ACCESSORIES", s: "INBOW BOX", cl: "INBOW BOX PLASTIK" }, { d: "ELECTRICAL & LIGHTING", c: "ELECTRICAL ACCESSORIES", s: "MCB", cl: "MCB 1 PHASE" }, { d: "ELECTRICAL & LIGHTING", c: "ELECTRICAL ACCESSORIES", s: "OUTBOW BOX", cl: "OUTBOW BOX PLASTIK" }, { d: "ELECTRICAL & LIGHTING", c: "ELECTRICAL ACCESSORIES", s: "SABKETS OUTLET EXT", cl: "STOPKONTAK ARDE JALUR" }, { d: "ELECTRICAL & LIGHTING", c: "ELECTRICAL ACCESSORIES", s: "SOCKET OUTLET", cl: "STOPKONTAK ARDE" }, { d: "ELECTRICAL & LIGHTING", c: "ELECTRICAL ACCESSORIES", s: "STEKER", cl: "STEKER ARDE" }, { d: "ELECTRICAL & LIGHTING", c: "ELECTRICAL ACCESSORIES", s: "SWITCH", cl: "SAKLAR TUNGGAL" }, { d: "ELECTRICAL & LIGHTING", c: "ELECTRICAL ACCESSORIES", s: "SWITCHES", cl: "SAKLAR SERI" }, { d: "ELECTRICAL & LIGHTING", c: "LIGHT FITTING", s: "DOWNLIGHT FIXTURE", cl: "DOWNLIGHT INBOW COB" }, { d: "ELECTRICAL & LIGHTING", c: "LIGHT FITTING", s: "DOWNLIGHT FIXTURE", cl: "DOWNLIGHT OUTBOW" }, { d: "ELECTRICAL & LIGHTING", c: "LIGHT FITTING", s: "FLOOD LIGHT FIXTURE", cl: "KAP LAMPU SOROT" }, { d: "ELECTRICAL & LIGHTING", c: "LIGHT FITTING", s: "OUTDOOR LIGHT FIXTURE", cl: "LAMPU TAMAN TIANG" }, { d: "ELECTRICAL & LIGHTING", c: "LIGHT FITTING", s: "TRACK LIGHT FIXTURE", cl: "REl LIGHT TRACK" }, { d: "ELECTRICAL & LIGHTING", c: "LIGHT FITTING", s: "WALL LIGHT FIXTURE", cl: "LAMPU DINDING OUTDOOR" }, { d: "ELECTRICAL & LIGHTING", c: "LIGHT BULB", s: "LED BULB", cl: "LED BULB COOL WHITE" }, { d: "ELECTRICAL & LIGHTING", c: "LIGHT BULB", s: "LED BULB", cl: "LED BULB WARM WHITE" }, { d: "ELECTRICAL & LIGHTING", c: "LIGHT BULB", s: "LED CAPSULE", cl: "LED CAPSULE HIGH WATT" }, { d: "ELECTRICAL & LIGHTING", c: "LIGHT BULB", s: "LED PANEL LIGHT", cl: "LED PANEL INBOW BULAT" }, { d: "ELECTRICAL & LIGHTING", c: "LIGHT BULB", s: "LED PANEL LIGHT", cl: "LED PANEL OUTBOW KOTAK" }, { d: "ELECTRICAL & LIGHTING", c: "LIGHT BULB", s: "LED SMART bULB", cl: "SMART BULB RGB WIFI" }, { d: "ELECTRICAL & LIGHTING", c: "LIGHT BULB", s: "LED STRIP", cl: "LED STRIP FLEXIBLE" }, { d: "ELECTRICAL & LIGHTING", c: "LIGHT BULB", s: "LED TUBE LIGHT", cl: "LED TUBE T8" }, { d: "FLOORING & WALL", c: "ADHESIVE GRANTED", s: "EPOXY GROUT", cl: "PENGISI NAT EPOXY" }, { d: "FLOORING & WALL", c: "ADHESIVE GRANTED", s: "POWDER GROUT", cl: "PENGISI NAT BUBUK" }, { d: "FLOORING & WALL", c: "ADHESIVE GRANTED", s: "TILE ADHESIVE INTERIOR", cl: "SEMEN PEREKAT KERAMIK" }, { d: "FLOORING & WALL", c: "ADHESIVE GRANTED", s: "TILE ADHESIVE OVERLAY", cl: "PEREKAT TILE ON TILE" }, { d: "FLOORING & WALL", c: "CERAMIC FLOOR TILE", s: "CERAMIC FLOOR DIGT", cl: "KERAMIK LANTAI 40X40 DIG" }, { d: "FLOORING & WALL", c: "CERAMIC FLOOR TILE", s: "CERAMIC FLOOR MATT", cl: "KERAMIK LANTAI 30X30 MATT" }, { d: "FLOORING & WALL", c: "CERAMIC FLOOR TILE", s: "CERAMIC FLOOR GLOSSY", cl: "KERAMIK LANTAI 40X40 GLOS" }, { d: "FLOORING & WALL", c: "CERAMIC WALL TILE", s: "CERAMIC WALL DIGIT", cl: "KERAMIK DINDING 25X40 DIG" }, { d: "FLOORING & WALL", c: "CERAMIC WALL TILE", s: "CERAMIC WALL EMBOS", cl: "KERAMIK DINDING 30X60 EMB" }, { d: "FLOORING & WALL", c: "CERAMIC WALL TILE", s: "CERAMIC WALL GLOSSY", cl: "KERAMIK DINDING 20X25 GLOS" }, { d: "FLOORING & WALL", c: "GRANITE TILE GLAZED", s: "GLAZED POLISHED ARD", cl: "GRANIT TILE 60X60 POLISH" }, { d: "FLOORING & WALL", c: "GRANITE TILE GLAZED", s: "GLAZED MATT DOUBLE", cl: "GRANIT TILE 60X60 MATT" }, { d: "FLOORING & WALL", c: "GRANITE TILE GLAZED", s: "GLAZED CARVING STN", cl: "GRANIT TILE 60X120 CARV" }, { d: "FLOORING & WALL", c: "SPC & VINYL", s: "SPC FLOORING", cl: "SPC CLICK SYSTEM 4MM" }, { d: "FLOORING & WALL", c: "SPC & VINYL", s: "VINYL FLOORING STICK", cl: "VINYL STICKER 2MM" }, { d: "FLOORING & WALL", c: "TILE ACCESSORIES", s: "NAT SPACER", cl: "PENGATUR JARAK NAT TILE" }, { d: "FLOORING & WALL", c: "TILE ACCESSORIES", s: "PLIN SKIRTING", cl: "PLIN GRANIT 10X60" }, { d: "FLOORING & WALL", c: "TILE ACCESSORIES", s: "TRIM LbNP ARD", cl: "BON BON ALUMUNIUM TILE" }, { d: "FURNITURE", c: "BEDROOM", s: "MATTRESS SPRING", cl: "SPRINGBED SINGLE SIZE" }, { d: "FURNITURE", c: "BEDROOM", s: "MATTRESS SPRING", cl: "SPRINGBED QUEEN SIZE" }, { d: "FURNITURE", c: "BEDROOM", s: "WARDROBE PROST", cl: "LEMARI PAKAIAN PARTIKEL" }, { d: "FURNITURE", c: "LIVING ROOM", s: "SOFA FABRIC", cl: "SOFA 2 SEATER FABRIC" }, { d: "FURNITURE", c: "LIVING ROOM", s: "SOFA LEATHER", cl: "SOFA L SHAPE LEATHER" }, { d: "FURNITURE", c: "LIVING ROOM", s: "TV CABINET WOOD", cl: "CREDENZA TV MINIMALIS" }, { d: "FURNITURE", c: "OFFICE FURNITURE", s: "OFFICE CHAIR MESH", cl: "KURSI KERJA ERGONOLIS" }, { d: "FURNITURE", c: "OFFICE FURNITURE", s: "OFFICE DESK WOOD", cl: "MEJA TULIS KANTOR" }, { d: "HARDWARE", c: "FASTENER", s: "ANGKUR BOLT", cl: "DYNABOLT STEEL" }, { d: "HARDWARE", c: "FASTENER", s: "bAUT Gp", cl: "BAUT ROOFING HEX" }, { d: "HARDWARE", c: "FASTENER", s: "FISCHER", cl: "FISCHER NYLON PLUG" }, { d: "HARDWARE", c: "FASTENER", s: "MUR", cl: "MUR BESI HEX" }, { d: "HARDWARE", c: "FASTENER", s: "PAKU BETON", cl: "PAKU BETON HITAM" }, { d: "HARDWARE", c: "FASTENER", s: "PAKU KAYU", cl: "PAKU KAYU UTAMA" }, { d: "HARDWARE", c: "FASTENER", s: "RIVET", cl: "PAKU RIVET ALUMUNIUM" }, { d: "HARDWARE", c: "FASTENER", s: "SCREW DRYWALL", cl: "SEKRUP GYPSUM HITAM" }, { d: "HARDWARE", c: "FASTENER", s: "SCREWS WOOD", cl: "SEKRUP KAYU KUNINGAN" }, { d: "HARDWARE", c: "FENCE & GATES", s: "ENGSEL PAGAR", cl: "ENGSEL BUBUT BESI" }, { d: "HARDWARE", c: "FENCE & GATES", s: "RODA PAGAR", cl: "RODA PAGAR nYLON" }, { d: "HARDWARE", c: "FENCE & GATES", s: "RODA PAGAR bSI", cl: "RODA PAGAR BESI bV" }, { d: "HARDWARE", c: "LUBRICANT & SEALANT", s: "LEM EPOXY", cl: "LEM EPOXY ARALdITE" }, { d: "HARDWARE", c: "LUBRICANT & SEALANT", s: "LEM KAYU", cl: "LEM KAYU PVAC POvINAL" }, { d: "HARDWARE", c: "LUBRICANT & SEALANT", s: "LUBRICANT SPRAY", cl: "PENETRANT WD-40 SPRAY" }, { d: "HARDWARE", c: "LUBRICANT & SEALANT", s: "SEALANT ACETIC", cl: "SILICONE SEALANT ASAM" }, { d: "HARDWARE", c: "LUBRICANT & SEALANT", s: "SEALANT NEUTRAL", cl: "SILICONE SEALANT NETRAL" }, { d: "HOUSEWARE", c: "CLEANING TOOLS", s: "ALAT PEL SET", cl: "SPIN MOP STAINLESS SET" }, { d: "HOUSEWARE", c: "CLEANING TOOLS", s: "KANCUt CLEAN", cl: "SAMPUR TANGAN PLASTIK" }, { d: "HOUSEWARE", c: "CLEANING TOOLS", s: "SAPU LANTAI", cl: "SAPU NILON UTAMA" }, { d: "HOUSEWARE", c: "CLEANING TOOLS", s: "SIKAT LANTAI", cl: "SIKAT GAGANG PLASTIK" }, { d: "HOUSEWARE", c: "HOME ORGANIZER", s: "BOX CONTAINER PLST", cl: "CONTAINER BOX 50L" }, { d: "HOUSEWARE", c: "HOME ORGANIZER", s: "RAK PLASTIK SUSUN", cl: "RAK LAUNDRY SUSUN 3" }, { d: "HOUSEWARE", c: "KITCHENWARE", s: "PAN FRYING ALU", cl: "WAJAN TEFLON FRYPAN" }, { d: "HOUSEWARE", c: "KITCHENWARE", s: "PISAU DAPUR SET", cl: "PISAU STAINLESS SET" }, { d: "HOUSEWARE", c: "KITCHENWARE", s: "SPATULA SILICONE", cl: "SPATULA SILIKON FOOD" }, { d: "KITCHEN", c: "KITCHEN APPLIANCES", s: "GAS STOVE TAbL", cl: "KOMPOR GAS 2 TUNGKU DET" }, { d: "KITCHEN", c: "KITCHEN APPLIANCES", s: "INDUCTION COOKER", cl: "KOMPOR INDUKSI SINGLE" }, { d: "KITCHEN", c: "KITCHEN APPLIANCES", s: "MICROWAVE OVEN", cl: "MICROWAVE GRILL DIGITAL" }, { d: "KITCHEN", c: "KITCHEN CABINET", s: "KITCHEN SET PROS", cl: "KITCHEN SET ATAS 3 PINTU" }, { d: "KITCHEN", c: "KITCHEN CABINET", s: "KITCHEN SET bWH", cl: "KITCHEN SET BAWAH SINK" }, { d: "KITCHEN", c: "KITCHEN FITTING", s: "KITCHEN SINK STN", cl: "SINK SINGLE BOWL STN" }, { d: "KITCHEN", c: "KITCHEN FITTING", s: "KITCHEN SINK STN", cl: "SINK DOUBLE BOWL DR" }, { d: "PAINT & SUNDRIES", c: "COATING SPECIAL", s: "ANTI RAYAP", cl: "CAIRAN ANTI RAYAP KAYU" }, { d: "PAINT & SUNDRIES", c: "COATING SPECIAL", s: "CAT GENTENG WATER", cl: "CAT ATAP WATERBASE" }, { d: "PAINT & SUNDRIES", c: "COATING SPECIAL", s: "CAT JALAN REFLECT", cl: "CAT MARKA JALAN rEFL" }, { d: "PAINT & SUNDRIES", c: "COATING SPECIAL", s: "REMOVER PAINT", cl: "CAIRAN PENGELUPAS CAT" }, { d: "PAINT & SUNDRIES", c: "COATING SPECIAL", s: "STONE COATING", cl: "COATING BATU ALAM GLOS" }, { d: "PAINT & SUNDRIES", c: "PAINT ACCESSORIES", s: "BAK CAT PLASTIK", cl: "BAK CAT PLASTIK HITAM" }, { d: "PAINT & SUNDRIES", c: "PAINT ACCESSORIES", s: "KUAS CAT BULU", cl: "KUAS TANGAN BULU 3 INC" }, { d: "PAINT & SUNDRIES", c: "PAINT ACCESSORIES", s: "ROLLER CAT SET", cl: "ROLL CAT WALL SET 9INC" }, { d: "PAINT & SUNDRIES", c: "PAINT ACCESSORIES", s: "TAPE MASKING", cl: "LAKBAN KERTAS MASKING" }, { d: "PAINT & SUNDRIES", c: "PAINT ACCESSORIES", s: "THINNER ASLI", cl: "THINNER ND SUPER ASLI" }, { d: "PAINT & SUNDRIES", c: "WALL PAINT INTERIOR", s: "INTERIOR COMPACT MAT", cl: "CAT DALAM MATT EMULSION" }, { d: "PAINT & SUNDRIES", c: "WALL PAINT INTERIOR", s: "INTERIOR PREMIUM SHT", cl: "CAT DALAM KILAP PREMIUM" }, { d: "PAINT & SUNDRIES", c: "WALL PAINT EXTERIOR", s: "EXTERIOR SHEILD WTR", cl: "CAT LUAR WEATHER SHIELD" }, { d: "PAINT & SUNDRIES", c: "WOOD & METAL PAINT", s: "ALKID SYNTHETIC GLOS", cl: "CAT KAYU BESI MINYAK" }, { d: "PAINT & SUNDRIES", c: "WOOD & METAL PAINT", s: "ZINC CHROMATE PRIMER", cl: "CAT DASAR BESI MENI" }, { d: "PLUMBING", c: "PIPE & FITTING PVC", s: "FITTING PVC CLEAN", cl: "ELBOW PVC FAUCET THREAD" }, { d: "PLUMBING", c: "PIPE & FITTING PVC", s: "FITTING PVC AW", cl: "TEE PVC AW EQUAL TR" }, { d: "PLUMBING", c: "PIPE & FITTING PVC", s: "PIPE PVC AW", cl: "PIPA PVC AW TEBAL TGr" }, { d: "PLUMBING", c: "PIPE & FITTING PVC", s: "PIPE PVC D", cl: "PIPA PVC D SALURAN AIR" }, { d: "PLUMBING", c: "PIPE & FITTING PVC", s: "SOLVENT CEMENT PVC", cl: "LEM PIPA PVC RUGLUE" }, { d: "PLUMBING", c: "PUMP & WATER TANK", s: "PRESSURE SWITCH", cl: "OTOMATIS POMPA AIR" }, { d: "PLUMBING", c: "PUMP & WATER TANK", s: "PUMP JETPUMP", cl: "POMPA SUMUR DALAM 250W" }, { d: "PLUMBING", c: "PUMP & WATER TANK", s: "PUMP SHALLOW", cl: "POMPA SUMUR DANGKAL 125" }, { d: "PLUMBING", c: "PUMP & WATER TANK", s: "WATER TANK PLAST", cl: "TOREN AIR PLASTIK 500L" }, { d: "PLUMBING", c: "VALVE & FAUCETS", s: "BALL VALVE BRASS", cl: "STOP kRAN KUNINGAN bALL" }, { d: "PLUMBING", c: "VALVE & FAUCETS", s: "BALL VALVE PVC", cl: "STOP KRAN PVC HANDLE" }, { d: "PLUMBING", c: "VALVE & FAUCETS", s: "GATE VALVE bRS", cl: "GATE VALVE KUNINGAN" }, { d: "TOOLS", c: "HAND TOOLS", s: "CHISEL WOOD", cl: "PAHAT KAYU UTAMA" }, { d: "TOOLS", c: "HAND TOOLS", s: "HAMMER CLAW", cl: "PALU KAMBING GAGANG FbR" }, { d: "TOOLS", c: "HAND TOOLS", s: "PLIER COMBINATION", cl: "TANG KOMBINASI HEAVY" }, { d: "TOOLS", c: "HAND TOOLS", s: "SAW HAND WOOD", cl: "GERGAJI KAYU TANGAN" }, { d: "TOOLS", c: "HAND TOOLS", s: "SCREWDRIVER SLOT", cl: "OBENG MINUS MAGNET" }, { d: "TOOLS", c: "HAND TOOLS", s: "SPANNER ADJUST", cl: "KUNCI INGGRIS CHROME" }, { d: "TOOLS", c: "POWER TOOLS", s: "DRILL IMPACT CORD", cl: "MESIN BOR TEMBOK 13MM" }, { d: "TOOLS", c: "POWER TOOLS", s: "DRILL BIT", cl: "ROTARY HAMMER" }, { d: "TOOLS", c: "POWER TOOLS", s: "DRILL BIT", cl: "WOOD DRILL BIT" }, { d: "TOOLS", c: "POWER TOOLS", s: "GLUE GUN", cl: "GLUE GUN" }, { d: "TOOLS", c: "POWER TOOLS", s: "GRINDING & CUTTING WHEEL", cl: "CUTTING WHEEL" }, { d: "TOOLS", c: "POWER TOOLS", s: "GRINDING & CUTTING WHEEL", cl: "GRINDING WHEEL" }, { d: "TOOLS", c: "POWER TOOLS", s: "GRINDER ANGLE EL", cl: "GERUNDA TANGAN ELECTRIC" }, { d: "TOOLS", c: "POWER TOOLS", s: "HOT AIR GUN", cl: "HOT AIR GUN" }, { d: "TOOLS", c: "POWER TOOLS", s: "PLANER", cl: "PLANER" }, { d: "TOOLS", c: "POWER TOOLS", s: "PLANER", cl: "PLANER ACCS" }, { d: "TOOLS", c: "POWER TOOLS", s: "POWER TOOL ACCS", cl: "POWER TOOL ACCS" }, { d: "TOOLS", c: "POWER TOOLS", s: "SANDER", cl: "SANDER" }, { d: "TOOLS", c: "POWER TOOLS", s: "TILE CUTTER", cl: "TILE CUTTER" }, { d: "TOOLS", c: "POWER TOOLS", s: "TILE CUTTER", cl: "TILE CUTTER ACCS" }, { d: "TOOLS", c: "POWER TOOLS", s: "TRIMMER", cl: "TRIMMER" }, { d: "TOOLS", c: "POWER TOOLS", s: "MULTIPURPOSE DRILL BIT", cl: "" }, { d: "TOOLS", c: "PROTECTION", s: "FACE & EYE PROTECTION", cl: "KACA LAS" }, { d: "SANITARY", c: "BATHROOM ACCESSORIES", s: "GLASS SHELF", cl: "" }, { d: "SANITARY", c: "BATHROOM ACCESSORIES", s: "HOOK", cl: "" }, { d: "SANITARY", c: "BATHROOM ACCESSORIES", s: "MIRROR", cl: "" }, { d: "SANITARY", c: "BATHROOM ACCESSORIES", s: "SOAP HOLDER", cl: "" }, { d: "SANITARY", c: "BATHROOM ACCESSORIES", s: "TOILET PAPER HOLDER", cl: "" }, { d: "SANITARY", c: "BATHROOM ACCESSORIES", s: "TOWEL BAR", cl: "" }, { d: "SANITARY", c: "KITCHEN FITTING", s: "KITCHEN TAPS", cl: "" }, { d: "SANITARY", c: "SANITARY FITTING", s: "BATH MIXER", cl: "" }, { d: "SANITARY", c: "SANITARY FITTING", s: "LAVATORY MIXER", cl: "" }, { d: "SANITARY", c: "SANITARY FITTING", s: "SHOWER EQUIPMENT", cl: "" }, { d: "SANITARY", c: "SANITARY FITTING", s: "SHOWER MIXER", cl: "" }, { d: "SANITARY", c: "SANITARY FITTING", s: "SUPPLEMENTARY FITTING", cl: "" }, { d: "SANITARY", c: "SANITARY WARE", s: "BATHTUB ACRYLIC", cl: "BATHTUB LONG ACRYLIC" }, { d: "SANITARY", c: "SANITARY WARE", s: "CLOSET CLOSEST CL", cl: "CLOSET DUDUK MONOBLOCK" }, { d: "SANITARY", c: "SANITARY WARE", s: "LAVATORY PEDESTAL", cl: "WASTAFEL GANTUNG CERAMIC" }, { d: "SANITARY", c: "SANITARY WARE", s: "URINAL WALL CERAM", cl: "URINOIR WALL MOUNTED" }, { d: "FOOD & BEVERAGE", c: "BAKERY", s: "BREAD LOAF WHITE", cl: "ROTI TAWAR KUPAS" }, { d: "FOOD & BEVERAGE", c: "bAKERY", s: "CAKE CHOCOLATE SL", cl: "BROWNIES POTONG BOX" }, { d: "FOOD & BEVERAGE", c: "bEVERAGES", s: "COFFEE READY DRINK", cl: "KOPI BOTOL LATTE 200ML" }, { d: "FOOD & BEVERAGE", c: "bEVERAGES", s: "MINERAL WATER BTL", cl: "AIR MINERAL BOTOL 600ML" }, { d: "FOOD & BEVERAGE", c: "bEVERAGES", s: "TEA PACK RTD", cl: "TEH KOTAK MELATI 250ML" }, { d: "FOOD & BEVERAGE", c: "CANNED FOOD", s: "CANNED FISH SARDIN", cl: "SARDIN SAUS CABAI 155G" }, { d: "FOOD & BEVERAGE", c: "CANNED FOOD", s: "CANNED MEAT CORN", cl: "KORNET SAPI KALENG 340G" }, { d: "FOOD & BEVERAGE", c: "SNACKS", s: "BISCUIT WAFER CHC", cl: "WAFER COKLAT REr STACK" }, { d: "FOOD & BEVERAGE", c: "SNACKS", s: "POTATO CHIPS ORG", cl: "KERIPIK KENTANG ASIN STK" }, { d: "NON MD", c: "MARKETING MATERIAL", s: "BROCHURE PRODUCT", cl: "BROSUR EVENT PROMOSI" }, { d: "NON MD", c: "MARKETING MATERIAL", s: "X-bANNER COLL", cl: "X-BANNER STAND PROMO" }, { d: "NON MD", c: "OFFICE SUPPLIES", s: "PAPER A4 80G", cl: "KERTAS HVS A4 RHEm 80G" }, { d: "NON MD", c: "OFFICE SUPPLIES", s: "PEN BALLPOINT bLK", cl: "PULPEN GEL HITAM 0.5MM" }, { d: "MISCELLANEOUS", c: "GARMENTS", s: "UNIFORM STAFF SHORT", cl: "KEMEJA SERAGAM KARYAWAN" }, { d: "MISCELLANEOUS", c: "GARMENTS", s: "VEST SAFETY NYL", cl: "ROMPI SAFETY JALUR PROJ" }, { d: "MISCELLANEOUS", c: "PACKAGING MATERIAL", s: "BOX CARTON DOUBLE", cl: "KARDUS PACKING DOUBLE W" }, { d: "MISCELLANEOUS", c: "PACKAGING MATERIAL", s: "STRETCH FILM CLEAR", cl: "PLASTIK WRAPPING ROLL" } ];
+    
+    // Inisialisasi dropdown MCL
+    const deptSelect = document.getElementById('mcl-dept');
+    const catSelect = document.getElementById('mcl-cat');
+    const subcatSelect = document.getElementById('mcl-subcat');
+    const classSelect = document.getElementById('mcl-class');
+    const resultBadge = document.getElementById('mcl-result-badge');
+    const departments = [...new Set(mclData.map(i => i.d))].sort();
+    departments.forEach(d => { let opt = document.createElement('option'); opt.value = d; opt.textContent = d; deptSelect.appendChild(opt); });
+    deptSelect.addEventListener('change', function() {
+        resetDropdowns([catSelect, subcatSelect, classSelect]);
+        if(!this.value) return;
+        let cats = [...new Set(mclData.filter(i => i.d === this.value).map(i => i.c))].sort();
+        fillDropdown(catSelect, cats);
+        catSelect.disabled = false;
+    });
+    catSelect.addEventListener('change', function() {
+        resetDropdowns([subcatSelect, classSelect]);
+        if(!this.value) return;
+        let subs = [...new Set(mclData.filter(i => i.d === deptSelect.value && i.c === this.value).map(i => i.s))].sort();
+        fillDropdown(subcatSelect, subs);
+        subcatSelect.disabled = false;
+    });
+    subcatSelect.addEventListener('change', function() {
+        resetDropdowns([classSelect]);
+        if(!this.value) return;
+        let classes = [...new Set(mclData.filter(i => i.d === deptSelect.value && i.c === catSelect.value && i.s === this.value).map(i => i.cl))].sort();
+        fillDropdown(classSelect, classes);
+        classSelect.disabled = false;
+    });
+    classSelect.addEventListener('change', function() {
+        if(this.value) {
+            resultBadge.innerHTML = `<div class="font-bold mb-1"><i class="fa-solid fa-square-poll-horizontal"></i> Jalur Hierarki:</div><div class="breadcrumb-mcl"><span>${deptSelect.value}</span> <i class="fa-solid fa-angle-right"></i> <span>${catSelect.value}</span> <i class="fa-solid fa-angle-right"></i> <span>${subcatSelect.value}</span> <i class="fa-solid fa-angle-right"></i> <span class="bg-green-600 text-white border-green-600">${this.value}</span></div>`;
+            resultBadge.classList.remove('hidden');
+        } else resultBadge.classList.add('hidden');
+    });
+    function fillDropdown(elm, arr) { elm.innerHTML = '<option value="">-- Pilih --</option>'; arr.forEach(v => { let opt = document.createElement('option'); opt.value = v; opt.textContent = v; elm.appendChild(opt); }); }
+    function resetDropdowns(arr) { arr.forEach(elm => { elm.innerHTML = '<option value="">-- Kunci Atasan --</option>'; elm.disabled = true; }); resultBadge.classList.add('hidden'); }
+    function toggleMCLSchema() { let sec = document.getElementById('mcl-section'); let txt = document.getElementById('toggle-text'); if(sec.style.display === 'block') { sec.style.display = 'none'; txt.innerText = 'Tampilkan Skema Hierarki MCL'; } else { sec.style.display = 'block'; txt.innerText = 'Sembunyikan Skema Hierarki MCL'; } }
+    // Pastikan MCL tersembunyi awal
+    document.getElementById('mcl-section').style.display = 'none';
+</script>
+</body>
+</html>
